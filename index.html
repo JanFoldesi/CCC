@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMCO Concept Turn 60 – Technologická kalkulačka</title>
+    <style>
+        :root {
+            --bg-app: #f4f6f8;
+            --bg-panel: #ffffff;
+            --bg-header: #1e293b;
+            --bg-subpanel: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --border-color: #d1d5db;
+            --border-subtle: #e2e8f0;
+            --accent: #0066cc;
+            --accent-hover: #0052a3;
+            --accent-tint: #eff6ff;
+            --ok-bg: #f0fdf4;
+            --ok-border: #bbf7d0;
+            --ok-text: #166534;
+            --warn-bg: #fffbeb;
+            --warn-border: #fde68a;
+            --warn-text: #92400e;
+            --crit-bg: #fef2f2;
+            --crit-border: #fecaca;
+            --crit-text: #991b1b;
+            --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+            --radius: 4px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-size: 13px;
+            line-height: 1.45;
+            padding: 12px;
+        }
+
+        .app-shell {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        /* Horná lišta aplikácie */
+        .top-bar {
+            background-color: var(--bg-header);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #0f172a;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-tag {
+            background-color: var(--accent);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 3px;
+            letter-spacing: 0.4px;
+        }
+
+        .brand h1 {
+            font-size: 14.5px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .top-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .telemetry-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        .telemetry-item span {
+            font-family: var(--font-mono);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Hlavná 2-stĺpcová mriežka */
+        .workspace {
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Karty / Panely */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+        }
+
+        .panel:last-child {
+            margin-bottom: 0;
+        }
+
+        .panel-header {
+            background: var(--bg-subpanel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 7px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top-left-radius: var(--radius);
+            border-top-right-radius: var(--radius);
+        }
+
+        .panel-body {
+            padding: 12px;
+        }
+
+        /* Formulárové prvky */
+        .field-group {
+            margin-bottom: 11px;
+        }
+
+        .field-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .field-label small {
+            font-weight: 400;
+            color: var(--text-light);
+            font-family: var(--font-mono);
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 6px 8px;
+            font-size: 12.5px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: #ffffff;
+            color: var(--text-main);
+            transition: border-color 0.15s;
+        }
+
+        input[type="number"] {
+            font-family: var(--font-mono);
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.12);
+        }
+
+        /* Segmentové prepínače (CAD štýl) */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-subpanel);
+        }
+
+        .segmented.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .segmented.cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .segmented input {
+            display: none;
+        }
+
+        .segmented label {
+            text-align: center;
+            padding: 5px 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-right: 1px solid var(--border-color);
+            transition: all 0.12s;
+            user-select: none;
+            line-height: 1.25;
+        }
+
+        .segmented label:last-child {
+            border-right: none;
+        }
+
+        .segmented input:checked + label {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .segmented label span {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .sub-box {
+            background: var(--bg-subpanel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: 9px 10px;
+            margin-top: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Posuvník korekcie vc */
+        .range-wrap {
+            background: var(--bg-subpanel);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 9px;
+            border-radius: var(--radius);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin-top: 3px;
+        }
+
+        /* Pravý panel: Výsledková mriežka (4 stĺpce na širokom displeji) */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 1150px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 460px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-subpanel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 8px 10px;
+        }
+
+        .metric-card.primary {
+            background: var(--accent-tint);
+            border-color: #93c5fd;
+        }
+
+        .metric-card.alert {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+        }
+
+        .metric-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+
+        .metric-val {
+            font-family: var(--font-mono);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 2px 0;
+        }
+
+        .metric-card.primary .metric-val {
+            color: var(--accent);
+        }
+
+        .metric-meta {
+            font-size: 10.5px;
+            color: var(--text-light);
+            line-height: 1.3;
+        }
+
+        /* Diagnostika rozdelená do 3 technologických sekcií */
+        .diag-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .diag-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 6px 9px;
+            border-radius: var(--radius);
+            border: 1px solid;
+            font-size: 12px;
+        }
+
+        .status-ok {
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .status-warn {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .status-crit {
+            background: var(--crit-bg);
+            border-color: var(--crit-border);
+            color: var(--crit-text);
+        }
+
+        .status-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.08);
+            white-space: nowrap;
+            margin-top: 1px;
+        }
+
+        /* Technologické poznámky */
+        .tech-notes {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .tech-notes li {
+            padding: 6px 9px;
+            background: var(--bg-subpanel);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--radius);
+            font-size: 12px;
+        }
+
+        /* CNC G-kód editor */
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-copy {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-copy:hover {
+            background: var(--accent-hover);
+        }
+
+        pre.gcode-box {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            line-height: 1.48;
+            padding: 11px;
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid #020617;
+        }
+
+        .gcode-comment {
+            color: #94a3b8;
+        }
+
+        /* Notifikácia skopírovania */
+        #copy-toast {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #334155;
+            padding: 8px 14px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 999;
+        }
+
+        #copy-toast.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Horná hlavička s konštantami stroja -->
+    <header class="top-bar">
+        <div class="brand">
+            <span class="brand-tag">EMCO TURN 60</span>
+            <h1>Kalkulačka rezných podmienok a stability sústruženia</h1>
+        </div>
+        <div class="top-controls">
+            <div class="telemetry-item">n<sub>max</sub>: <span>4200 ot./min</span></div>
+            <div class="telemetry-item">P: <span>1.1 kW</span></div>
+            <div class="telemetry-item">Priechod: <span>Ø 16 mm</span></div>
+            <div class="telemetry-item">Nôž: <span>12×12 mm</span></div>
+            <button type="button" class="btn-reset" onclick="resetDefaults()">Reset (Ø30 Al / HSS / Sucho)</button>
+        </div>
+    </header>
+
+    <!-- Hlavný 2-stĺpcový pracovný priestor -->
+    <main class="workspace">
+        <!-- ĽAVÝ PANEL: VSTUPNÉ PARAMETRE -->
+        <aside>
+            <!-- 1. Polotovar a upnutie -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>1. Polotovar a spôsob upnutia</span>
+                </div>
+                <div class="panel-body">
+                    <div class="field-group">
+                        <label class="field-label" for="material">Materiál polotovaru</label>
+                        <select id="material">
+                            <optgroup label="Hliník a zliatiny hliníka">
+                                <option value="alu_soft" selected>Mäkký hliník (AW-6060 / AW-6082)</option>
+                                <option value="alu_hard">Dural / Legovaný hliník (AW-2007 / AW-7075)</option>
+                            </optgroup>
+                            <optgroup label="Umelá hmota / Technické plasty">
+                                <option value="plastic_pom">POM-C (Delrin / Ertacetal)</option>
+                                <option value="plastic_pa6">PA6 (Silamid / Polyamid)</option>
+                                <option value="plastic_ptfe">PTFE (Teflón)</option>
+                                <option value="plastic_pmma">PMMA (Plexisklo)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Tvar profilu polotovaru</label>
+                        <div class="segmented">
+                            <input type="radio" name="profile" id="prof_solid" value="solid" checked>
+                            <label for="prof_solid">Plná guľatina <span>Plný prierez</span></label>
+
+                            <input type="radio" name="profile" id="prof_tube" value="tube">
+                            <label for="prof_tube">Rúrka / Dutý <span>Tenkostenný</span></label>
+                        </div>
+
+                        <div id="wall-thickness-box" class="sub-box hidden">
+                            <label class="field-label" for="wall_thickness">Hrúbka steny rúrky t <small>[mm]</small></label>
+                            <input type="number" id="wall_thickness" value="3.0" min="0.5" max="30" step="0.5">
+                        </div>
+                    </div>
+
+                    <div class="row-3 field-group">
+                        <div>
+                            <label class="field-label" for="diameter">Priemer D <small>[mm]</small></label>
+                            <input type="number" id="diameter" value="30" min="2" max="80" step="0.5">
+                        </div>
+                        <div>
+                            <label class="field-label" for="length">Vyloženie L <small>[mm]</small></label>
+                            <input type="number" id="length" value="65" min="5" max="250" step="1">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cut_length">Dráha L<sub>rez</sub> <small>[mm]</small></label>
+                            <input type="number" id="cut_length" value="40" min="1" max="220" step="1">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Spôsob upnutia obrobku</label>
+                        <div class="segmented">
+                            <input type="radio" name="clamping" id="clamp_chuck" value="chuck" checked>
+                            <label for="clamp_chuck">Letmo v skľučovadle <span>3-čeľusťové</span></label>
+
+                            <input type="radio" name="clamping" id="clamp_tailstock" value="tailstock">
+                            <label for="clamp_tailstock">S koníkom <span>Otočný hrot</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Rezný nástroj a režim obrábania -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>2. Nástroj, operácia a chladenie</span>
+                </div>
+                <div class="panel-body">
+                    <div class="field-group">
+                        <label class="field-label">Materiál rezného nástroja</label>
+                        <div class="segmented">
+                            <input type="radio" name="tool" id="tool_hss" value="hss" checked>
+                            <label for="tool_hss">HSS <span>Radeko / brúsený nôž</span></label>
+
+                            <input type="radio" name="tool" id="tool_sk" value="sk">
+                            <label for="tool_sk">SK plátok <span>Leštený ISO N</span></label>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Rádius špičky nástroja r<sub>ε</sub> <small>[mm]</small></label>
+                        <div class="segmented cols-4">
+                            <input type="radio" name="radius" id="rad_01" value="0.1">
+                            <label for="rad_01">0.1 mm</label>
+
+                            <input type="radio" name="radius" id="rad_02" value="0.2" checked>
+                            <label for="rad_02">0.2 mm</label>
+
+                            <input type="radio" name="radius" id="rad_04" value="0.4">
+                            <label for="rad_04">0.4 mm</label>
+
+                            <input type="radio" name="radius" id="rad_08" value="0.8">
+                            <label for="rad_08">0.8 mm</label>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Typ operácie</label>
+                        <div class="segmented">
+                            <input type="radio" name="operation" id="op_rough" value="rough" checked>
+                            <label for="op_rough">Hrubovanie <span>Väčší úber</span></label>
+
+                            <input type="radio" name="operation" id="op_finish" value="finish">
+                            <label for="op_finish">Dokončovanie <span>Načisto</span></label>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Chladenie a mazanie</label>
+                        <div class="segmented cols-3">
+                            <input type="radio" name="cooling" id="cool_dry" value="dry" checked>
+                            <label for="cool_dry">Bez chladenia <span>Úplne za sucha</span></label>
+
+                            <input type="radio" name="cooling" id="cool_manual" value="manual">
+                            <label for="cool_manual">Ručné mazanie <span>Lieh / olej</span></label>
+
+                            <input type="radio" name="cooling" id="cool_emulsion" value="emulsion">
+                            <label for="cool_emulsion">MQL / Emulzia <span>Priebežné</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Režim výpočtu a riadiaci systém -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>3. Režim výpočtu a CNC systém</span>
+                </div>
+                <div class="panel-body">
+                    <div class="field-group">
+                        <label class="field-label">Spôsob určenia podmienok</label>
+                        <div class="segmented">
+                            <input type="radio" name="calc_mode" id="mode_auto" value="auto" checked>
+                            <label for="mode_auto">Automatický výpočet <span>S korekciami</span></label>
+
+                            <input type="radio" name="calc_mode" id="mode_custom" value="custom">
+                            <label for="mode_custom">Vlastné n a f <span>Overenie limitov</span></label>
+                        </div>
+
+                        <!-- Vlastné zadanie n a f -->
+                        <div id="custom-inputs-box" class="sub-box hidden">
+                            <div class="row-2">
+                                <div>
+                                    <label class="field-label" for="custom_rpm">Vlastné otáčky n <small>[ot/min]</small></label>
+                                    <input type="number" id="custom_rpm" value="950" min="50" max="4200" step="10">
+                                </div>
+                                <div>
+                                    <label class="field-label" for="custom_feed">Vlastný posuv f <small>[mm/ot]</small></label>
+                                    <input type="number" id="custom_feed" value="0.10" min="0.01" max="0.50" step="0.01">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Korekcia vc pre automatický režim -->
+                        <div id="auto-mod-box" class="range-wrap" style="margin-top: 8px;">
+                            <label class="field-label" for="vc_mod" style="margin-bottom: 2px;">
+                                <span>Jemná korekcia reznej rýchlosti v<sub>c</sub></span>
+                                <small id="vc_mod_label">100 %</small>
+                            </label>
+                            <input type="range" id="vc_mod" min="75" max="125" step="5" value="100">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Riadiaci systém (EMCO WinNC)</label>
+                        <div class="segmented">
+                            <input type="radio" name="cnc_sys" id="sys_sinumerik" value="sinumerik" checked>
+                            <label for="sys_sinumerik">Sinumerik <span>810D / 840D</span></label>
+
+                            <input type="radio" name="cnc_sys" id="sys_fanuc" value="fanuc">
+                            <label for="sys_fanuc">Fanuc <span>Series 21</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- PRAVÝ PANEL: VÝSLEDKY, DIAGNOSTIKA A CNC KÓD -->
+        <section>
+            <!-- Vypočítané parametre -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>4. Vypočítané rezné podmienky a zaťaženie stroja</span>
+                    <span id="header-mat-info" style="font-family: var(--font-mono); font-weight: 600; color: var(--accent);"></span>
+                </div>
+                <div class="panel-body">
+                    <div class="metrics-grid">
+                        <div class="metric-card primary">
+                            <div class="metric-title">Otáčky vretena (n)</div>
+                            <div class="metric-val" id="out-rpm">0 ot./min</div>
+                            <div class="metric-meta" id="out-rpm-sub">n = (v<sub>c</sub> · 1000) / (π · D)</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-title">Rezná rýchlosť (v<sub>c</sub>)</div>
+                            <div class="metric-val" id="out-vc">0 m/min</div>
+                            <div class="metric-meta" id="out-vc-sub">Základ: -</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-title">Posuv na otáčku (f)</div>
+                            <div class="metric-val" id="out-feed">0.00 mm/ot</div>
+                            <div class="metric-meta" id="out-vf">Posuv v<sub>f</sub>: 0 mm/min</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-title">Hĺbka rezu (a<sub>p</sub>)</div>
+                            <div class="metric-val" id="out-ap">0.00 mm</div>
+                            <div class="metric-meta" id="out-ap-sub">Úber z Ø: 0.00 mm</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-title">Teoretická drsnosť</div>
+                            <div class="metric-val" id="out-ra">Ra 0.00 µm</div>
+                            <div class="metric-meta" id="out-rz">Rz: 0.00 µm (r<sub>ε</sub> = 0.2)</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-title">Úber materiálu (Q)</div>
+                            <div class="metric-val" id="out-q">0.0 cm³/min</div>
+                            <div class="metric-meta" id="out-q-sub">Prierez triesky: 0.00 mm²</div>
+                        </div>
+
+                        <div class="metric-card" id="card-power">
+                            <div class="metric-title">Zaťaženie motora</div>
+                            <div class="metric-val" id="out-power">0 %</div>
+                            <div class="metric-meta" id="out-power-sub">0.00 kW / 1.10 kW max</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-title">Čas jedného prechodu</div>
+                            <div class="metric-val" id="out-time">0.0 s</div>
+                            <div class="metric-meta" id="out-time-sub">Pre dráhu L<sub>rez</sub> = 40 mm</div>
+                        </div>
+                    </div>
+
+                    <!-- Diagnostický panel v 3 kategóriách -->
+                    <div class="diag-grid">
+                        <div>
+                            <div class="diag-section-title">A. Stav stroja EMCO Turn 60 a tuhosť upnutia</div>
+                            <div class="status-list" id="diag-machine"></div>
+                        </div>
+                        <div>
+                            <div class="diag-section-title">B. Režim chladenia a tepelné zaťaženie</div>
+                            <div class="status-list" id="diag-cooling"></div>
+                        </div>
+                        <div>
+                            <div class="diag-section-title">C. Charakter triesky a prevencia vibrácií</div>
+                            <div class="status-list" id="diag-chip-vib"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technologické odporúčania -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>5. Praktické odporúčania pre nastavenie noža a obrobku</span>
+                </div>
+                <div class="panel-body">
+                    <ul class="tech-notes" id="tech-notes"></ul>
+                </div>
+            </div>
+
+            <!-- Generovaný CNC program -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span id="gcode-header">6. Ukážka CNC programu (Sinumerik 810D/840D)</span>
+                    <div class="code-toolbar">
+                        <button class="btn-copy" type="button" onclick="copyCode()">Kopírovať CNC kód</button>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <pre class="gcode-box" id="gcode-output"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="copy-toast">CNC kód bol skopírovaný do schránky</div>
+
+<script>
+    // Technologická databáza pre EMCO Concept Turn 60 (1.1 kW, max 4200 ot./min)
+    // Základné hodnoty (vc_base) zodpovedajú podmienkam s mazaním/chladením;
+    // pri režime "Bez chladenia (za sucha)" aplikuje algoritmus redukčný faktor dryFactor.
+    const MATERIAL_DB = {
+        alu_soft: {
+            label: "Mäkký hliník (AW-6060 / 6082)",
+            category: "alu",
+            kc: 650,          // Špecifický rezný odpor [N/mm^2]
+            dryFactor: 0.76,  // Redukcia vc za sucha (-24 % kvôli nárastku a teplu)
+            chipType: "Dlhá súvislá stuhová trieska – vysoké riziko namotávania na obrobok a nôž.",
+            hss: {
+                rough:  { vc: 100, range: "75–115",  f: 0.12, ap: 0.80 },
+                finish: { vc: 120, range: "90–140",  f: 0.06, ap: 0.20 }
+            },
+            sk: {
+                rough:  { vc: 280, range: "210–340", f: 0.15, ap: 1.00 },
+                finish: { vc: 350, range: "260–420", f: 0.07, ap: 0.25 }
+            },
+            notes: [
+                "<strong>Prevencia nárastku za sucha:</strong> Mäkký hliník sa bez mazania okamžite lepí na reznú hranu. Nôž musí mať hladko lapované čelo (uhol čela γ = 22°–30°).",
+                "<strong>Kontrola dĺžky triesky:</strong> Vznikajú dlhé húževnaté stuhy. Nikdy neodstraňujte triesku rukou počas chodu vretena a pri dlhšom reze naprogramujte krátke prerušenie posuvu."
+            ]
+        },
+        alu_hard: {
+            label: "Dural (AW-2007 / AW-7075)",
+            category: "alu",
+            kc: 820,
+            dryFactor: 0.80,  // Redukcia vc za sucha (-20 %)
+            chipType: "Krátka až stredne dlhá špirálová trieska (najmä AW-2007 má dobrú lámavosť).",
+            hss: {
+                rough:  { vc: 85,  range: "65–100",  f: 0.11, ap: 0.70 },
+                finish: { vc: 105, range: "80–125",  f: 0.05, ap: 0.18 }
+            },
+            sk: {
+                rough:  { vc: 250, range: "190–300", f: 0.14, ap: 0.90 },
+                finish: { vc: 320, range: "240–380", f: 0.06, ap: 0.20 }
+            },
+            notes: [
+                "<strong>Tepelný limit HSS noža:</strong> Dural má vyšší rezný odpor; pri obrábaní za sucha strážte farbu ostria HSS – nad 550 °C stráca tvrdosť.",
+                "<strong>Ochrana špičky nástroja:</strong> Ostrú špičku HSS noža jemne zrazte jemným brúsnym kameňom (r<sub>ε</sub> ≈ 0.2 mm), inak sa v tvrdšom durale vyštiepi."
+            ]
+        },
+        plastic_pom: {
+            label: "POM-C (Delrin / Ertacetal)",
+            category: "plastic",
+            kc: 180,
+            dryFactor: 0.78,  // Redukcia vc za sucha (-22 % kvôli tepelnej rozťažnosti)
+            chipType: "Pružná súvislá špirálová trieska – môže sa zachytiť o nástrojovú hlavu.",
+            hss: {
+                rough:  { vc: 115, range: "80–140",  f: 0.14, ap: 1.10 },
+                finish: { vc: 145, range: "100–170", f: 0.07, ap: 0.25 }
+            },
+            sk: {
+                rough:  { vc: 220, range: "160–280", f: 0.16, ap: 1.40 },
+                finish: { vc: 280, range: "200–340", f: 0.08, ap: 0.30 }
+            },
+            notes: [
+                "<strong>Rozmerová presnosť za sucha:</strong> POM-C sa pri zahriatí rozťahuje 4× viac ako oceľ. Presný konečný rozmer merajte až po vychladnutí obrobku.",
+                "<strong>Odvod tepla:</strong> Ak nepoužívate emulziu, pomôže aj občasné ofúknutie stlačeným vzduchom, aby teplo odchádzalo s trieskou."
+            ]
+        },
+        plastic_pa6: {
+            label: "PA6 (Silamid / Polyamid)",
+            category: "plastic",
+            kc: 210,
+            dryFactor: 0.68,  // Výraznejšia redukcia za sucha (-32 % kvôli taveniu a namotávaniu)
+            chipType: "Extrémne húževnatá nekonečná stuhová trieska – vysoké riziko namotania!",
+            hss: {
+                rough:  { vc: 95,  range: "60–120",  f: 0.13, ap: 0.90 },
+                finish: { vc: 125, range: "80–150",  f: 0.06, ap: 0.20 }
+            },
+            sk: {
+                rough:  { vc: 190, range: "130–240", f: 0.15, ap: 1.10 },
+                finish: { vc: 240, range: "170–300", f: 0.07, ap: 0.25 }
+            },
+            notes: [
+                "<strong>Nebezpečenstvo namotania triesky:</strong> Silamid tvorí pevnú niť, ktorá sa pri obrábaní bez prerušenia okamžite navinie na obrobok a skľučovadlo.",
+                "<strong>Maximálna ostrosť britu:</strong> Otupený nôž PA6 neodreže, ale odtlačí a nataví. Použite čerstvo nabrúsený HSS nôž s veľkým uhlom chrbta (α = 10°–14°)."
+            ]
+        },
+        plastic_ptfe: {
+            label: "PTFE (Teflón)",
+            category: "plastic",
+            kc: 120,
+            dryFactor: 0.75,
+            chipType: "Mäkká súvislá stuha – ľahko sa trhá, ale pri dlhom reze sa namotáva.",
+            hss: {
+                rough:  { vc: 105, range: "70–130",  f: 0.14, ap: 1.10 },
+                finish: { vc: 135, range: "90–160",  f: 0.06, ap: 0.25 }
+            },
+            sk: {
+                rough:  { vc: 200, range: "140–250", f: 0.16, ap: 1.30 },
+                finish: { vc: 250, range: "180–310", f: 0.07, ap: 0.30 }
+            },
+            notes: [
+                "<strong>Upínacia sila čeľustí:</strong> PTFE je mäkký a pod tlakom tečie. Skľučovadlo dotiahnite s citom, aby nezostali hlboké otlačky.",
+                "<strong>Tepelná bezpečnosť:</strong> Za sucha neprekračujte odporúčanú reznú rýchlosť (nad 350 °C sa z PTFE uvoľňujú toxické výpary)."
+            ]
+        },
+        plastic_pmma: {
+            label: "PMMA (Plexisklo)",
+            category: "plastic",
+            kc: 240,
+            dryFactor: 0.65,  // Najväčšia redukcia za sucha (-35 % kvôli nízkej teplote mäknutia ~100 °C)
+            chipType: "Krehká lámavá trieska pri menšom posuve; za sucha riziko natavenia na brit.",
+            hss: {
+                rough:  { vc: 70,  range: "45–85",   f: 0.08, ap: 0.50 },
+                finish: { vc: 90,  range: "60–110",  f: 0.04, ap: 0.15 }
+            },
+            sk: {
+                rough:  { vc: 135, range: "85–170",  f: 0.09, ap: 0.70 },
+                finish: { vc: 175, range: "110–220", f: 0.05, ap: 0.15 }
+            },
+            notes: [
+                "<strong>Nízky bod mäknutia za sucha:</strong> PMMA mäkne už pri 95–105 °C. Bez chladenia sa trieska okamžite taví na špičku noža a znehodnotí povrch.",
+                "<strong>Zákaz liehu:</strong> Ak sa rozhodnete PMMA predsa len mazať, použite výhradne čistú vodu alebo emulziu – <strong>nikdy nie lieh</strong> (spôsobuje okamžité praskanie)."
+            ]
+        }
+    };
+
+    // Konštanty stroja EMCO Concept Turn 60
+    const MACHINE = {
+        maxRpm: 4200,
+        spindleBore: 16,
+        maxDiameter: 60,
+        powerKw: 1.1,
+        efficiency: 0.80 // Účinnosť prevodu vretena
+    };
+
+    // Priradenie poslucháčov udalostí
+    document.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('input', updateCalculator);
+        el.addEventListener('change', updateCalculator);
+    });
+
+    function resetDefaults() {
+        document.getElementById('material').value = 'alu_soft';
+        document.getElementById('prof_solid').checked = true;
+        document.getElementById('wall_thickness').value = 3.0;
+        document.getElementById('diameter').value = 30;
+        document.getElementById('length').value = 65;
+        document.getElementById('cut_length').value = 40;
+        document.getElementById('clamp_chuck').checked = true;
+        document.getElementById('tool_hss').checked = true;
+        document.getElementById('rad_02').checked = true;
+        document.getElementById('op_rough').checked = true;
+        document.getElementById('cool_dry').checked = true;
+        document.getElementById('mode_auto').checked = true;
+        document.getElementById('vc_mod').value = 100;
+        document.getElementById('sys_sinumerik').checked = true;
+        updateCalculator();
+    }
+
+    function updateCalculator() {
+        const matKey = document.getElementById('material').value;
+        const profileKey = document.querySelector('input[name="profile"]:checked').value;
+        const clampingKey = document.querySelector('input[name="clamping"]:checked').value;
+        const toolKey = document.querySelector('input[name="tool"]:checked').value;
+        const opKey = document.querySelector('input[name="operation"]:checked').value;
+        const coolingKey = document.querySelector('input[name="cooling"]:checked').value;
+        const calcMode = document.querySelector('input[name="calc_mode"]:checked').value;
+        const rEps = parseFloat(document.querySelector('input[name="radius"]:checked').value);
+        const cncSys = document.querySelector('input[name="cnc_sys"]:checked').value;
+        const vcMod = parseInt(document.getElementById('vc_mod').value, 10) / 100;
+
+        // Zobrazenie / skrytie podmienených polí
+        document.getElementById('wall-thickness-box').classList.toggle('hidden', profileKey !== 'tube');
+        document.getElementById('custom-inputs-box').classList.toggle('hidden', calcMode !== 'custom');
+        document.getElementById('auto-mod-box').classList.toggle('hidden', calcMode !== 'auto');
+
+        let D = Math.max(1, parseFloat(document.getElementById('diameter').value) || 30);
+        let L = Math.max(1, parseFloat(document.getElementById('length').value) || 65);
+        let Lcut = Math.max(1, parseFloat(document.getElementById('cut_length').value) || 40);
+        let wallT = Math.max(0.3, parseFloat(document.getElementById('wall_thickness').value) || 3);
+
+        document.getElementById('vc_mod_label').textContent = `${Math.round(vcMod * 100)} %`;
+
+        const matObj = MATERIAL_DB[matKey];
+        const base = matObj[toolKey][opKey];
+
+        // Koeficient chladenia (suchý režim výrazne redukuje vc)
+        let coolFactor = 1.0;
+        if (coolingKey === 'dry') {
+            coolFactor = matObj.dryFactor;
+        } else if (coolingKey === 'manual') {
+            coolFactor = 0.92;
+        }
+
+        // Vyhodnotenie štíhlosti L/D a stability proti vibráciám
+        const ldRatio = L / D;
+        const isThinWall = (profileKey === 'tube' && wallT < (D * 0.12));
+        const isUnstableChuck = (clampingKey === 'chuck' && ldRatio > 2.5);
+        const isCriticalChuck = (clampingKey === 'chuck' && ldRatio > 3.5);
+
+        let vibSpeedFactor = 1.0;
+        let vibApFactor = 1.0;
+
+        if (isCriticalChuck || isThinWall) {
+            vibSpeedFactor = 0.85;
+            vibApFactor = 0.65;
+        } else if (isUnstableChuck) {
+            vibSpeedFactor = 0.90;
+            vibApFactor = 0.80;
+        }
+
+        // Odporúčaná bezpečná rezná rýchlosť po zohľadnení chladenia a vibrácií
+        const vcRecommended = Math.round(base.vc * coolFactor * vibSpeedFactor * (calcMode === 'auto' ? vcMod : 1.0));
+        const apRecommended = Number((base.ap * vibApFactor).toFixed(2));
+        const fRecommended = base.f;
+
+        let rpmActual = 0;
+        let rpmIdeal = 0;
+        let isRpmLimited = false;
+        let feedActual = fRecommended;
+        let apActual = apRecommended;
+
+        if (calcMode === 'auto') {
+            rpmIdeal = Math.round((vcRecommended * 1000) / (Math.PI * D));
+            rpmActual = rpmIdeal;
+            if (rpmActual > MACHINE.maxRpm) {
+                rpmActual = MACHINE.maxRpm;
+                isRpmLimited = true;
+            }
+            feedActual = fRecommended;
+            apActual = apRecommended;
+        } else {
+            // Režim overenia vlastných otáčok a posuvu
+            let userRpm = Math.max(10, parseInt(document.getElementById('custom_rpm').value, 10) || 950);
+            let userFeed = Math.max(0.01, parseFloat(document.getElementById('custom_feed').value) || 0.10);
+            rpmIdeal = userRpm;
+            if (userRpm > MACHINE.maxRpm) {
+                rpmActual = MACHINE.maxRpm;
+                isRpmLimited = true;
+            } else {
+                rpmActual = userRpm;
+            }
+            feedActual = userFeed;
+            apActual = apRecommended;
+        }
+
+        // Skutočná dosiahnutá rezná rýchlosť vc [m/min]
+        const vcReal = Math.round((rpmActual * Math.PI * D) / 1000);
+
+        // Posuvová rýchlosť vf [mm/min]
+        const vf = Math.round(feedActual * rpmActual);
+
+        // Prierez triesky A [mm^2] a úber materiálu Q [cm^3/min]
+        const chipArea = apActual * feedActual;
+        const qRate = vcReal * chipArea;
+
+        // Odhad potrebného rezného výkonu P_c [kW] = (Q [cm^3/min] * kc [N/mm^2]) / (60 * 1000)
+        const powerCuttingKw = (qRate * matObj.kc) / 60000;
+        const powerMotorKw = powerCuttingKw / MACHINE.efficiency;
+        const powerLoadPct = Math.round((powerMotorKw / MACHINE.powerKw) * 100);
+
+        // Teoretická kinematická drsnosť povrchu: Rz = (f^2 / (8 * r_eps)) * 1000 [um], Ra ≈ Rz / 4
+        const rzTeor = ((feedActual * feedActual) / (8 * rEps)) * 1000;
+        const raTeor = rzTeor / 4;
+
+        // Čistý strojový čas jedného prechodu T [s] = (Lcut / vf) * 60
+        const passTimeSec = vf > 0 ? (Lcut / vf) * 60 : 0;
+
+        // Aktualizácia hlavičky výsledkov
+        const coolLabelShort = coolingKey === 'dry' ? 'BEZ CHLADENIA' : (coolingKey === 'manual' ? 'RUČNÉ MAZANIE' : 'EMULZIA');
+        document.getElementById('header-mat-info').textContent =
+            `${matObj.label} | ${toolKey.toUpperCase()} | ${coolLabelShort} | Ø${D}×${L} mm`;
+
+        // Aktualizácia KPI kariet
+        document.getElementById('out-rpm').textContent = `${rpmActual.toLocaleString('sk-SK')} ot./min`;
+        document.getElementById('out-rpm-sub').textContent = isRpmLimited
+            ? `Orezané z ${rpmIdeal.toLocaleString('sk-SK')} (limit 4200)`
+            : (calcMode === 'custom' ? `Vlastné zadanie (odp. ${Math.min(4200, Math.round((vcRecommended * 1000) / (Math.PI * D)))} ot./min)` : `Pre Ø ${D} mm (L/D = ${ldRatio.toFixed(1)})`);
+
+        document.getElementById('out-vc').textContent = `${vcReal} m/min`;
+        document.getElementById('out-vc-sub').textContent = coolingKey === 'dry'
+            ? `Korigované za sucha (základ ${base.vc} m/min)`
+            : `Odporúčané pásmo: ${base.range} m/min`;
+
+        document.getElementById('out-feed').textContent = `${feedActual.toFixed(2)} mm/ot`;
+        document.getElementById('out-vf').textContent = `Rýchlosť vf: ${vf} mm/min`;
+
+        document.getElementById('out-ap').textContent = `${apActual.toFixed(2)} mm`;
+        document.getElementById('out-ap-sub').textContent = `Úber z Ø: ${(apActual * 2).toFixed(2)} mm` + (vibApFactor < 1 ? ` (redukované)` : ``);
+
+        document.getElementById('out-ra').textContent = `Ra ${raTeor.toFixed(2)} µm`;
+        document.getElementById('out-rz').textContent = `Rz: ${rzTeor.toFixed(2)} µm (rε = ${rEps} mm)`;
+
+        document.getElementById('out-q').textContent = `${qRate.toFixed(1)} cm³/min`;
+        document.getElementById('out-q-sub').textContent = `Prierez triesky: ${chipArea.toFixed(3)} mm²`;
+
+        const powerCard = document.getElementById('card-power');
+        powerCard.classList.toggle('alert', powerLoadPct > 85);
+        document.getElementById('out-power').textContent = `${powerLoadPct} %`;
+        document.getElementById('out-power-sub').textContent = `${powerMotorKw.toFixed(2)} kW / 1.10 kW pohonu`;
+
+        document.getElementById('out-time').textContent = `${passTimeSec.toFixed(1)} s`;
+        document.getElementById('out-time-sub').textContent = `1 prechod pre Lrez = ${Lcut} mm`;
+
+        // Diagnostické panely
+        renderMachineDiag(D, L, ldRatio, clampingKey, profileKey, wallT, isThinWall, isRpmLimited, rpmIdeal, powerLoadPct, calcMode, vcReal, vcRecommended);
+        renderCoolingDiag(coolingKey, matObj, toolKey, vcReal, vcRecommended, Lcut);
+        renderChipAndVibDiag(matObj, feedActual, apActual, rEps, ldRatio, clampingKey, isThinWall, Lcut, opKey);
+
+        // Praktické rady a G-kód
+        renderNotes(matObj.notes, toolKey, coolingKey, clampingKey, ldRatio);
+        renderGCode(cncSys, matObj.label, toolKey, opKey, coolingKey, D, L, Lcut, vcReal, rpmActual, feedActual, apActual);
+    }
+
+    function renderMachineDiag(D, L, ldRatio, clampingKey, profileKey, wallT, isThinWall, isRpmLimited, rpmIdeal, powerLoadPct, calcMode, vcReal, vcRecommended) {
+        const el = document.getElementById('diag-machine');
+        let list = [];
+
+        // 1. Priechod vretena (Ø 16 mm) a max priemer
+        if (D > MACHINE.maxDiameter) {
+            list.push({
+                type: 'crit',
+                badge: 'PRIEMER MAX',
+                text: `Priemer Ø ${D} mm prekračuje bezpečný točný priemer nad suportom EMCO Concept Turn 60 (cca Ø 60 mm).`
+            });
+        } else if (D > MACHINE.spindleBore) {
+            list.push({
+                type: 'warn',
+                badge: 'PRIECHOD Ø16',
+                text: `Priemer Ø ${D} mm neprejde dutinou vretena (max. Ø 16 mm). Polotovar je upnutý iba v čeľustiach skľučovadla.`
+            });
+        } else {
+            list.push({
+                type: 'ok',
+                badge: 'PRIECHOD OK',
+                text: `Polotovar Ø ${D} mm prejde cez dutinu vretena (≤ Ø 16 mm) – vysoká tuhosť upnutia.`
+            });
+        }
+
+        // 2. Pomer vyloženia L/D a podopretie koníkom
+        if (clampingKey === 'chuck') {
+            if (ldRatio > 3.5) {
+                list.push({
+                    type: 'crit',
+                    badge: `L/D = ${ldRatio.toFixed(1)}`,
+                    text: `Kritické vyloženie ${L} mm pri letmom upnutí (L/D > 3.5)! Vysoké riziko vytrhnutia zo skľučovadla. Použite otočný hrot v koníku.`
+                });
+            } else if (ldRatio > 2.5) {
+                list.push({
+                    type: 'warn',
+                    badge: `L/D = ${ldRatio.toFixed(1)}`,
+                    text: `Zvýšené vyloženie (2.5 < L/D ≤ 3.5) bez opory koníka. Otáčky a hĺbka rezu ap boli automaticky znížené proti rozkmitaniu.`
+                });
+            } else {
+                list.push({
+                    type: 'ok',
+                    badge: `L/D = ${ldRatio.toFixed(1)}`,
+                    text: `Pomer L/D ≤ 2.5 pri upnutí v skľučovadle zabezpečuje dobrú tuhosť pre obrábanie letmo.`
+                });
+            }
+        } else {
+            list.push({
+                type: 'ok',
+                badge: 'KONÍK AKTÍVNY',
+                text: `Obrobok (L/D = ${ldRatio.toFixed(1)}) je podopretý otočným hrotom v koníku – výrazne zvýšená radiálna tuhosť.`
+            });
+        }
+
+        // 3. Kontrola tenkostennej rúrky
+        if (profileKey === 'tube') {
+            if (isThinWall) {
+                list.push({
+                    type: 'warn',
+                    badge: `STENA ${wallT} MM`,
+                    text: `Tenkostenná rúrka (t = ${wallT} mm < 12 % z D). Čeľuste skľučovadla dotiahnite s citom, aby nedošlo k ovalite alebo deformácii steny.`
+                });
+            } else {
+                list.push({
+                    type: 'ok',
+                    badge: `RÚRKA t=${wallT}`,
+                    text: `Hrúbka steny rúrky ${wallT} mm má dostatočnú tuhosť pre štandardné upnutie.`
+                });
+            }
+        }
+
+        // 4. Zaťaženie motora (1.1 kW) a otáčok
+        if (powerLoadPct > 90) {
+            list.push({
+                type: 'crit',
+                badge: `VÝKON ${powerLoadPct} %`,
+                text: `Preťaženie hlavného pohonu EMCO Turn 60 (1.1 kW)! Znížte hĺbku rezu ap alebo posuv f, inak dôjde k poklesu otáčok vretena.`
+            });
+        } else if (isRpmLimited) {
+            list.push({
+                type: 'warn',
+                badge: 'LIMIT 4200',
+                text: `Otáčky sú obmedzené stropom vretena 4 200 ot./min (požadovaných bolo ${rpmIdeal.toLocaleString('sk-SK')} ot./min).`
+            });
+        } else if (calcMode === 'custom' && vcReal > vcRecommended * 1.25) {
+            list.push({
+                type: 'crit',
+                badge: 'VYSOKÉ VC',
+                text: `Zadané vlastné otáčky dávajú vc = ${vcReal} m/min, čo prekračuje bezpečný limit (${vcRecommended} m/min) pre zvolený režim!`
+            });
+        }
+
+        el.innerHTML = list.map(i => `
+            <div class="status-item status-${i.type}">
+                <span class="status-badge">${i.badge}</span>
+                <div>${i.text}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderCoolingDiag(coolingKey, matObj, toolKey, vcReal, vcRecommended, Lcut) {
+        const el = document.getElementById('diag-cooling');
+        let list = [];
+
+        if (coolingKey === 'dry') {
+            const pctDrop = Math.round((1 - matObj.dryFactor) * 100);
+            list.push({
+                type: 'warn',
+                badge: 'BEZ CHLADENIA',
+                text: `Režim úplne za sucha: Rezná rýchlosť bola automaticky znížená o ${pctDrop} % (na ${vcRecommended} m/min), aby sa obmedzil nárastok a prehriatie.`
+            });
+
+            if (matObj.category === 'alu') {
+                list.push({
+                    type: toolKey === 'hss' ? 'warn' : 'ok',
+                    badge: toolKey === 'hss' ? 'TEPLOTA HSS' : 'NALEPENIE AL',
+                    text: toolKey === 'hss'
+                        ? `HSS nôž za sucha stráca tvrdosť nad 550 °C a hliník sa naň ľahko nalepí. Odporúčame občasné ručné kvapnutie liehu alebo rezného oleja na brit.`
+                        : `Aj leštený SK plátok má pri dlhšom zábere (Lrez = ${Lcut} mm) bez mazania tendenciu zachytávať hliník – sledujte kvalitu povrchu.`
+                });
+            } else {
+                list.push({
+                    type: 'warn',
+                    badge: 'TEPLO PLAST',
+                    text: `Plasty zle odvádzajú teplo. Pri obrábaní za sucha sa teplo kumuluje v obrobku – medzi prechodmi nechajte kus krátko vychladnúť kvôli tolerancii.`
+                });
+            }
+        } else if (coolingKey === 'manual') {
+            list.push({
+                type: 'ok',
+                badge: 'RUČNÉ MAZANIE',
+                text: matObj.category === 'alu'
+                    ? `Priebežné kvapkanie technického liehu, petroleja alebo rezného oleja na hliník účinne bráni vzniku nárastku na brite.`
+                    : `Pri plastoch mažte len vodou/emulziou (najmä pri PMMA nepoužívajte lieh ani rozpúšťadlá!).`
+            });
+        } else {
+            list.push({
+                type: 'ok',
+                badge: 'EMULZIA / MQL',
+                text: `Priebežné chladenie odvádza teplo z miesta rezu, vyplavuje triesky a umožňuje využiť plnú reznú rýchlosť.`
+            });
+        }
+
+        el.innerHTML = list.map(i => `
+            <div class="status-item status-${i.type}">
+                <span class="status-badge">${i.badge}</span>
+                <div>${i.text}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderChipAndVibDiag(matObj, feedActual, apActual, rEps, ldRatio, clampingKey, isThinWall, Lcut, opKey) {
+        const el = document.getElementById('diag-chip-vib');
+        let list = [];
+
+        // 1. Analýza triesky a posuvu
+        list.push({
+            type: matObj.category === 'plastic' && matObj.label.includes('PA6') ? 'warn' : 'ok',
+            badge: 'TVAR TRIESKY',
+            text: matObj.chipType
+        });
+
+        if (feedActual < 0.06 && opKey === 'rough') {
+            list.push({
+                type: 'warn',
+                badge: 'MALÝ POSUV',
+                text: `Posuv f = ${feedActual.toFixed(2)} mm/ot je pri hrubovaní príliš malý – nôž materiál skôr hladí, zvyšuje trenie a ťahá nekonečnú tenkú stuhu.`
+            });
+        } else if (Lcut >= 45 && (matObj.category === 'alu' || matObj.label.includes('PA6') || matObj.label.includes('POM'))) {
+            list.push({
+                type: 'warn',
+                badge: `DRÁHA ${Lcut} MM`,
+                text: `Pri súvislej dráhe Lrez = ${Lcut} mm vznikne dlhá trieska. Odporúčame rozdeliť záber alebo naprogramovať krátke prerušenie posuvu na jej zalomenie.`
+            });
+        }
+
+        // 2. Analýza vibrácií podľa rádiusu a geometrie
+        if (rEps >= 0.8) {
+            list.push({
+                type: 'warn',
+                badge: `RÁDIUS rε=${rEps}`,
+                text: `Veľký rádius špičky (0.8 mm) výrazne zvyšuje pasívnu (radiálnu) reznú silu – na ľahkom sústruhu EMCO Turn 60 vyvoláva chvenie a drnčanie povrchu.`
+            });
+        } else if ((clampingKey === 'chuck' && ldRatio > 2.5) || isThinWall) {
+            list.push({
+                type: 'warn',
+                badge: 'RIZIKO VIBRÁCIÍ',
+                text: `Nižšia tuhosť obrobku: uistite sa, že nôž má ostrý brit (bez opotrebovanej fazetky) a minimálne vyloženie držiaka 12×12 mm z nožovej hlavy.`
+            });
+        } else {
+            list.push({
+                type: 'ok',
+                badge: 'STABILNÝ REZ',
+                text: `Zvolený rádius špičky (rε = ${rEps} mm) a hĺbka rezu (ap = ${apActual.toFixed(2)} mm) zabezpečujú pokojný rez bez rozkmitania.`
+            });
+        }
+
+        el.innerHTML = list.map(i => `
+            <div class="status-item status-${i.type}">
+                <span class="status-badge">${i.badge}</span>
+                <div>${i.text}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderNotes(materialNotes, toolKey, coolingKey, clampingKey, ldRatio) {
+        const list = document.getElementById('tech-notes');
+        let notes = [];
+
+        if (toolKey === 'hss') {
+            notes.push("<strong>Výbrus a výška HSS noža:</strong> Nastavte špičku noža presne do osi vretena (výška 12 mm). Pre hliník a plasty brúste veľký uhol čela (γ = 20°–30°) a hladký chrbát (α = 8°–12°).");
+        } else {
+            notes.push("<strong>Voľba SK plátku (ISO N):</strong> Použite leštený, nepovlakovaný plátok s ostrým pozitívnym britom (napr. CCGT / DCGT s utváračom na hliník). Povlakované plátky na oceľ materiál len tlačia.");
+        }
+
+        if (coolingKey === 'dry') {
+            notes.push("<strong>Postup pri obrábaní bez chladenia:</strong> Po každom prechode skontrolujte špičku noža, či sa na nej nevytvoril nalepený nárastok kovu/plastu, a prípadne ho opatrne odstráňte.");
+        }
+
+        if (clampingKey === 'tailstock') {
+            notes.push("<strong>Práca s otočným hrotom v koníku:</strong> Pri obrábaní hliníka a plastov sa obrobok teplom predlžuje – pinolu koníka nepreťažujte nadmerným axiálnym tlakom, aby nedošlo k prehriatiu ložísk hrotu.");
+        }
+
+        notes.push(...materialNotes);
+        list.innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+    }
+
+    function renderGCode(sys, matLabel, toolKey, opKey, coolingKey, D, L, Lcut, vc, rpm, feed, ap) {
+        const headerEl = document.getElementById('gcode-header');
+        const outputEl = document.getElementById('gcode-output');
+
+        const limsRpm = Math.min(MACHINE.maxRpm, Math.round(rpm * 1.2));
+        const opName = opKey === 'rough' ? 'HRUBOVANIE' : 'DOKONCOVANIE';
+        const coolCode = coolingKey === 'emulsion' ? 'M8' : 'M9';
+        const coolComment = coolingKey === 'dry'
+            ? 'BEZ CHLADENIA (SUCHY REZ)'
+            : (coolingKey === 'manual' ? 'RUCNE MAZANIE (M9)' : 'CHLADENIE ZAPNUTE (M8)');
+
+        const safeX = (D + 2).toFixed(1);
+        const cutX = Math.max(0.5, D - ap * 2).toFixed(2);
+        const zEnd = (-Lcut).toFixed(1);
+        const useChipBreak = Lcut >= 45;
+        const zMid = (-Lcut / 2).toFixed(1);
+
+        if (sys === 'sinumerik') {
+            headerEl.textContent = "6. Ukážka CNC programu (EMCO WinNC Sinumerik 810D/840D)";
+            const cutBlock = useChipBreak
+                ? `G1 Z${zMid} F${feed.toFixed(2)}          <span class="gcode-comment">; 1. polovica drahy</span>
+G04 F0.3                 <span class="gcode-comment">; Kratka pauza na zalomenie dlhej triesky</span>
+G1 Z${zEnd} F${feed.toFixed(2)}          <span class="gcode-comment">; Dokoncenie prechodu do Z=${zEnd} mm</span>`
+                : `G1 Z${zEnd} F${feed.toFixed(2)}          <span class="gcode-comment">; Pracovny posuv f=${feed.toFixed(2)} mm/ot</span>`;
+
+            outputEl.innerHTML = `<span class="gcode-comment">; EMCO Concept Turn 60 - WinNC Sinumerik 810D/840D</span>
+<span class="gcode-comment">; Material: ${matLabel} | Nastroj: ${toolKey.toUpperCase()} (${opName})</span>
+<span class="gcode-comment">; Polotovar: D=${D} mm, L=${L} mm, Lrez=${Lcut} mm | ${coolComment}</span>
+
+G54 G90 G95 G18          <span class="gcode-comment">; Nulovy bod, absolutne suradnice, posuv mm/ot</span>
+T1 D1                    <span class="gcode-comment">; Vyber nastroja 12x12 mm</span>
+LIMS=${limsRpm}                <span class="gcode-comment">; Bezpecnostny strop otacok pre G96</span>
+G96 S${vc} M3 ${coolCode}            <span class="gcode-comment">; Konstantna rezna rychlost vc=${vc} m/min</span>
+G0 X${safeX} Z2.0             <span class="gcode-comment">; Rychloposuv pred obrobok</span>
+G0 X${cutX}                 <span class="gcode-comment">; Prisuv do rezu (ap=${ap.toFixed(2)} mm na polomer)</span>
+${cutBlock}
+G0 X${safeX}                 <span class="gcode-comment">; Odskok z rezu</span>
+G0 Z50.0 M9              <span class="gcode-comment">; Odjazd do bezpecnej polohy</span>
+M5                       <span class="gcode-comment">; Zastavenie vretena</span>
+M30                      <span class="gcode-comment">; Koniec programu</span>`;
+        } else {
+            headerEl.textContent = "6. Ukážka CNC programu (EMCO WinNC Fanuc Series 21)";
+            const fanucCool = coolingKey === 'emulsion' ? 'M08' : 'M09';
+            const cutBlock = useChipBreak
+                ? `G01 Z${zMid} F${feed.toFixed(2)}         <span class="gcode-comment">(1. POLOVICA DRAHY)</span>
+G04 X0.3                 <span class="gcode-comment">(PAUZA NA ZALOMENIE TRIESKY)</span>
+G01 Z${zEnd} F${feed.toFixed(2)}         <span class="gcode-comment">(DOKONCENIE PRECHODU DO Z=${zEnd} MM)</span>`
+                : `G01 Z${zEnd} F${feed.toFixed(2)}         <span class="gcode-comment">(PRACOVNY POSUV F=${feed.toFixed(2)} MM/OT)</span>`;
+
+            outputEl.innerHTML = `%
+O0060 (EMCO CONCEPT TURN 60 - WINNC FANUC 21)
+<span class="gcode-comment">(MATERIAL: ${matLabel.toUpperCase()} | ${coolComment})</span>
+<span class="gcode-comment">(NASTROJ: ${toolKey.toUpperCase()} - ${opName}, D=${D} MM, AP=${ap.toFixed(2)} MM)</span>
+
+G21 G40 G99              <span class="gcode-comment">(METRICKE JEDNOTKY, POSUV MM/OT)</span>
+T0101                    <span class="gcode-comment">(VYBER NASTROJA 12X12 MM)</span>
+G50 S${limsRpm}                <span class="gcode-comment">(BEZPECNOSTNY STROP OTACOK PRE G96)</span>
+G96 S${vc} M03 ${fanucCool}         <span class="gcode-comment">(KONSTANTNA REZNA RYCHLOST VC=${vc} M/MIN)</span>
+G00 X${safeX} Z2.0            <span class="gcode-comment">(RYCHLOPOSUV PRED OBROBOK)</span>
+G00 X${cutX}                <span class="gcode-comment">(PRISUV DO REZU AP=${ap.toFixed(2)} MM)</span>
+${cutBlock}
+G00 X${safeX}                <span class="gcode-comment">(ODSKOK Z REZU)</span>
+G00 Z50.0 M09            <span class="gcode-comment">(ODJAZD DO BEZPECNEJ POLOHY)</span>
+M05                      <span class="gcode-comment">(ZASTAVENIE VRETENA)</span>
+M30                      <span class="gcode-comment">(KONIEC PROGRAMU)</span>
+%`;
+        }
+    }
+
+    function copyCode() {
+        const text = document.getElementById('gcode-output').textContent;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+            document.execCommand('copy');
+            const toast = document.getElementById('copy-toast');
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 2200);
+        } catch (err) {
+            console.error('Chyba pri kopírovaní:', err);
+        }
+        document.body.removeChild(temp);
+    }
+
+    window.onload = updateCalculator;
+</script>
+
+</body>
+</html>
